@@ -30,12 +30,25 @@ exports.details = async (req, res, next) => {
     try {
         // Match details by event id
         const { id } = req?.params;
+        
+        if (!id) {
+            return res.status(400).json({ error: 'Event ID is required' });
+        }
+        
         const url = `https://central.zplay1.in/pb/api/v1/events/matchDetails?event_id=${id}`;
 
         const sportsData = await service.scraping(url);
         return res.status(200).json({ message: 'match details', data: sportsData });
     } catch (error) {
-        console.log(error);
-        return res.status(400).json({ error: error });
+        console.log('Details error:', error);
+        const statusCode = error.status || 400;
+        return res.status(statusCode).json({ 
+            error: {
+                message: error.message || 'Failed to fetch match details',
+                status: statusCode,
+                data: error.data || null,
+                url: error.url || null
+            }
+        });
     }
 }
